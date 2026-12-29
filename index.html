@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Billares Pechy</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090e0b;color:white;font-family:Arial,sans-serif}
+header{background:#14251b;padding:22px 16px;text-align:center;border-bottom:2px solid #39a65b}
+header h1{margin:0;color:#75dc91;font-size:25px;letter-spacing:2px}
+header p{color:#b5c9ba;margin:7px 0 0;font-size:13px}
+main{padding:18px 14px;max-width:650px;margin:auto}
+.section-title{font-size:18px;margin:10px 0 16px}
+.tables{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.table-card{background:#17251c;border:1px solid #31583c;border-radius:15px;padding:13px;text-align:center;cursor:pointer}
+.table-card:active{transform:scale(.97)}
+.pool-table{height:112px;background:#167344;border:9px solid #754a2b;border-radius:13px;position:relative;box-shadow:inset 0 0 12px #082b17,0 3px 5px #000}
+.pool-table:before{content:"";position:absolute;inset:7px;border:1px solid #65b982;border-radius:3px}
+.pocket{position:absolute;width:11px;height:11px;background:#080b09;border-radius:50%}
+.p1{top:-5px;left:-5px}.p2{top:-5px;right:-5px}
+.p3{bottom:-5px;left:-5px}.p4{bottom:-5px;right:-5px}
+.p5{top:50%;left:-5px;transform:translateY(-50%)}
+.p6{top:50%;right:-5px;transform:translateY(-50%)}
+.ball{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;top:50%;left:50%;transform:translate(-50%,-50%)}
+.table-card h3{margin:12px 0 5px;font-size:16px}
+.status{font-size:12px;color:#7be39b}
+.status.busy{color:#ffcf72}
+.screen{display:none;position:fixed;inset:0;background:#090e0b;z-index:5;overflow:auto;padding:18px 15px}
+.screen.active{display:block}
+.back{background:#26372b;border:0;color:white;border-radius:9px;padding:11px 15px;font-size:15px}
+h2{color:#7de09a}
+.panel{background:#17251c;border:1px solid #31583c;border-radius:13px;padding:15px;margin:15px 0}
+input{width:100%;padding:13px;background:#0c150f;color:white;border:1px solid #52765b;border-radius:9px;font-size:16px;margin:7px 0}
+button.action{background:#23964a;color:white;border:0;padding:13px;border-radius:9px;font-size:15px;width:100%;margin-top:10px;font-weight:bold}
+button.secondary{background:#26372b;color:white;border:1px solid #52765b;padding:11px;border-radius:9px;margin-top:8px}
+.player{padding:10px;background:#24372a;border-radius:8px;margin:7px 0}
+.small{color:#b8c9bc;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>BILLARES PECHY</h1>
+<p>Control de mesas y partidas</p>
+</header>
+
+<main>
+<h2 class="section-title">Nuestras mesas</h2>
+<div class="tables" id="tables"></div>
+</main>
+
+<div class="screen" id="mesaScreen">
+<button class="back" onclick="volver()">← Volver a las mesas</button>
+<h2 id="mesaTitulo">MESA 1</h2>
+
+<div class="panel" id="registro">
+<h3>Registrar jugadores</h3>
+<p class="small">Los nombres son obligatorios. Puedes agregar dos, tres o más jugadores.</p>
+<div id="playerInputs">
+<input class="playerName" placeholder="Nombre del jugador 1">
+<input class="playerName" placeholder="Nombre del jugador 2">
+</div>
+<button class="secondary" onclick="agregarJugador()">+ Agregar otro jugador</button>
+<button class="action" onclick="abrirMesa()">Abrir mesa</button>
+</div>
+
+<div id="mesaContenido" style="display:none">
+<div class="panel">
+<h3>Jugadores</h3>
+<div id="listaJugadores"></div>
+</div>
+<div class="panel">
+<h3>Historial de la mesa</h3>
+<p class="small" id="historial">Todavía no hay movimientos registrados.</p>
+</div>
+<button class="action" onclick="cerrarMesa()">Cerrar mesa</button>
+</div>
+</div>
+
+<script>
+const mesas = Array.from({length:6},(_,i)=>({
+ numero:i+1,ocupada:false,jugadores:[],historial:[]
+}));
+let mesaActual=null;
+
+function dibujarMesas(){
+ const cont=document.getElementById("tables");
+ cont.innerHTML="";
+ mesas.forEach(m=>{
+  const card=document.createElement("div");
+  card.className="table-card";
+  card.innerHTML=`
+   <div class="pool-table">
+    <span class="pocket p1"></span><span class="pocket p2"></span>
+    <span class="pocket p3"></span><span class="pocket p4"></span>
+    <span class="pocket p5"></span><span class="pocket p6"></span>
+    <span class="ball"></span>
+   </div>
+   <h3>MESA ${m.numero}</h3>
+   <div class="status ${m.ocupada?'busy':''}">
+    ${m.ocupada?'● OCUPADA':'● LIBRE'}
+   </div>`;
+  card.onclick=()=>entrarMesa(m.numero);
+  cont.appendChild(card);
+ });
+}
+
+function entrarMesa(numero){
+ mesaActual=mesas[numero-1];
+ document.getElementById("mesaTitulo").textContent="MESA "+numero;
+ document.getElementById("mesaScreen").classList.add("active");
+ document.getElementById("registro").style.display=mesaActual.ocupada?"none":"block";
+ document.getElementById("mesaContenido").style.display=mesaActual.ocupada?"block":"none";
+ if(!mesaActual.ocupada){
+  document.getElementById("playerInputs").innerHTML=`
+   <input class="playerName" placeholder="Nombre del jugador 1">
+   <input class="playerName" placeholder="Nombre del jugador 2">`;
+ }else{
+  mostrarContenido();
+ }
+}
+
+function agregarJugador(){
+ const div=document.createElement("div");
+ div.innerHTML='<input class="playerName" placeholder="Nombre del jugador">';
+ document.getElementById("playerInputs").appendChild(div);
+}
+
+function abrirMesa(){
+ const nombres=[...document.querySelectorAll(".playerName")]
+ .map(i=>i.value.trim()).filter(n=>n);
+ if(nombres.length<2){
+  alert("Debes registrar al menos dos jugadores.");
+  return;
+ }
+ const todos=[...document.querySelectorAll(".playerName")];
+ if(todos.some(i=>!i.value.trim())){
+  alert("Completa o elimina los campos vacíos.");
+  return;
+ }
+ mesaActual.jugadores=nombres;
+ mesaActual.ocupada=true;
+ mesaActual.historial.push("Mesa abierta con "+nombres.join(", "));
+ document.getElementById("registro").style.display="none";
+ document.getElementById("mesaContenido").style.display="block";
+ mostrarContenido();
+ dibujarMesas();
+}
+
+function mostrarContenido(){
+ document.getElementById("listaJugadores").innerHTML=
+ mesaActual.jugadores.map(n=>'<div class="player">'+escapar(n)+'</div>').join("");
+ document.getElementById("historial").innerHTML=
+ mesaActual.historial.map(h=>"<p>"+escapar(h)+"</p>").join("");
+}
+
+function cerrarMesa(){
+ if(!confirm("¿Deseas cerrar esta mesa?"))return;
+ mesaActual.ocupada=false;
+ mesaActual.jugadores=[];
+ mesaActual.historial.push("Mesa cerrada");
+ mesaActual=null;
+ document.getElementById("mesaScreen").classList.remove("active");
+ dibujarMesas();
+}
+
+function volver(){
+ document.getElementById("mesaScreen").classList.remove("active");
+ mesaActual=null;
+}
+
+function escapar(texto){
+ const d=document.createElement("div");
+ d.textContent=texto;
+ return d.innerHTML;
+}
+
+dibujarMesas();
+</script>
+</body>
+</html>
