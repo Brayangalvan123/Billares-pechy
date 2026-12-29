@@ -3,180 +3,296 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Billares Pechy</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090e0b;color:white;font-family:Arial,sans-serif}
-header{background:#14251b;padding:22px 16px;text-align:center;border-bottom:2px solid #39a65b}
-header h1{margin:0;color:#75dc91;font-size:25px;letter-spacing:2px}
-header p{color:#b5c9ba;margin:7px 0 0;font-size:13px}
-main{padding:18px 14px;max-width:650px;margin:auto}
-.section-title{font-size:18px;margin:10px 0 16px}
-.tables{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.table-card{background:#17251c;border:1px solid #31583c;border-radius:15px;padding:13px;text-align:center;cursor:pointer}
-.table-card:active{transform:scale(.97)}
-.pool-table{height:112px;background:#167344;border:9px solid #754a2b;border-radius:13px;position:relative;box-shadow:inset 0 0 12px #082b17,0 3px 5px #000}
-.pool-table:before{content:"";position:absolute;inset:7px;border:1px solid #65b982;border-radius:3px}
-.pocket{position:absolute;width:11px;height:11px;background:#080b09;border-radius:50%}
-.p1{top:-5px;left:-5px}.p2{top:-5px;right:-5px}
-.p3{bottom:-5px;left:-5px}.p4{bottom:-5px;right:-5px}
-.p5{top:50%;left:-5px;transform:translateY(-50%)}
-.p6{top:50%;right:-5px;transform:translateY(-50%)}
-.ball{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;top:50%;left:50%;transform:translate(-50%,-50%)}
-.table-card h3{margin:12px 0 5px;font-size:16px}
-.status{font-size:12px;color:#7be39b}
-.status.busy{color:#ffcf72}
-.screen{display:none;position:fixed;inset:0;background:#090e0b;z-index:5;overflow:auto;padding:18px 15px}
+body{margin:0;background:#090e0b;color:#fff;font-family:Arial,sans-serif}
+header{background:#14251b;padding:20px;text-align:center;border-bottom:2px solid #39a65b}
+header h1{margin:0;color:#80df9b;letter-spacing:2px}
+header p{color:#b5c9ba;font-size:13px}
+main{max-width:650px;margin:auto;padding:16px}
+h2{color:#80df9b}
+.tables{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card,.panel{background:#17251c;border:1px solid #31583c;border-radius:13px;padding:13px}
+.card{text-align:center;cursor:pointer}
+.pool{height:100px;background:#167344;border:9px solid #754a2b;border-radius:12px;position:relative}
+.pool:after{content:"";position:absolute;inset:6px;border:1px solid #80c99a}
+.hole{position:absolute;width:11px;height:11px;border-radius:50%;background:#050705;z-index:1}
+.h1{top:-5px;left:-5px}.h2{top:-5px;right:-5px}
+.h3{bottom:-5px;left:-5px}.h4{bottom:-5px;right:-5px}
+.h5{top:50%;left:-5px}.h6{top:50%;right:-5px}
+.card h3{margin:10px 0 4px}
+.free{color:#80df9b;font-size:12px}
+.busy{color:#ffd17a;font-size:12px}
+.screen{display:none;position:fixed;inset:0;overflow:auto;background:#090e0b;z-index:5;padding:16px}
 .screen.active{display:block}
-.back{background:#26372b;border:0;color:white;border-radius:9px;padding:11px 15px;font-size:15px}
-h2{color:#7de09a}
-.panel{background:#17251c;border:1px solid #31583c;border-radius:13px;padding:15px;margin:15px 0}
-input{width:100%;padding:13px;background:#0c150f;color:white;border:1px solid #52765b;border-radius:9px;font-size:16px;margin:7px 0}
-button.action{background:#23964a;color:white;border:0;padding:13px;border-radius:9px;font-size:15px;width:100%;margin-top:10px;font-weight:bold}
-button.secondary{background:#26372b;color:white;border:1px solid #52765b;padding:11px;border-radius:9px;margin-top:8px}
-.player{padding:10px;background:#24372a;border-radius:8px;margin:7px 0}
-.small{color:#b8c9bc;font-size:13px}
+.content{max-width:600px;margin:auto}
+button{border:0;border-radius:9px;padding:12px;font-size:14px;cursor:pointer}
+.back{background:#26372b;color:white}
+.action{background:#23964a;color:white;width:100%;margin-top:9px;font-weight:bold}
+.secondary{background:#26372b;color:white;border:1px solid #52765b;margin-top:7px}
+.danger{background:#763b32;color:white}
+input,select{width:100%;padding:12px;background:#0c150f;color:white;border:1px solid #52765b;border-radius:8px;margin:6px 0;font-size:15px}
+label{display:block;color:#b9c9bd;font-size:13px;margin-top:10px}
+.panel{margin:14px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.small{font-size:12px;color:#b9c9bd}
+.product,.movement{background:#24372a;padding:10px;border-radius:8px;margin:8px 0}
+.total{font-size:26px;color:#80df9b;font-weight:bold}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs button{background:#26372b;color:white}
 </style>
 </head>
 <body>
-
 <header>
 <h1>BILLARES PECHY</h1>
-<p>Control de mesas y partidas</p>
+<p>Control de mesas y consumos</p>
 </header>
 
 <main>
-<h2 class="section-title">Nuestras mesas</h2>
+<h2>Mesas de billar</h2>
 <div class="tables" id="tables"></div>
 </main>
 
 <div class="screen" id="mesaScreen">
-<button class="back" onclick="volver()">← Volver a las mesas</button>
-<h2 id="mesaTitulo">MESA 1</h2>
+<div class="content">
+<button class="back" onclick="volver()">← Mesas</button>
+<h2 id="tituloMesa">MESA 1</h2>
 
-<div class="panel" id="registro">
-<h3>Registrar jugadores</h3>
-<p class="small">Los nombres son obligatorios. Puedes agregar dos, tres o más jugadores.</p>
-<div id="playerInputs">
-<input class="playerName" placeholder="Nombre del jugador 1">
-<input class="playerName" placeholder="Nombre del jugador 2">
-</div>
-<button class="secondary" onclick="agregarJugador()">+ Agregar otro jugador</button>
-<button class="action" onclick="abrirMesa()">Abrir mesa</button>
-</div>
-
-<div id="mesaContenido" style="display:none">
 <div class="panel">
+<div class="row">
+<span class="small">TOTAL DE LA CUENTA</span>
+<span class="total" id="totalMesa">$0</span>
+</div>
+<div class="row small">
+<span id="pagadoMesa">Pagado: $0</span>
+<span id="pendienteMesa">Pendiente: $0</span>
+</div>
+</div>
+
+<div class="panel" id="jugadoresPanel">
 <h3>Jugadores</h3>
 <div id="listaJugadores"></div>
+<button class="secondary" onclick="nuevoJugador()">+ Añadir jugador</button>
 </div>
+
+<div class="tabs">
+<button onclick="mostrar('consumo')">＋ Agregar consumo</button>
+<button onclick="mostrar('pagos')">＋ Registrar pago</button>
+<button onclick="mostrar('cuenta')">▤ Ver cuenta</button>
+<button onclick="mostrar('historial')">◷ Historial</button>
+</div>
+
+<div class="panel" id="consumo">
+<h3>Agregar consumo</h3>
+<label>Producto</label>
+<input id="producto" placeholder="Ej. Cerveza, Gatorade, soda">
+<label>Precio por unidad</label>
+<input id="precio" type="number" min="1" placeholder="3000">
+<label>Cantidad</label>
+<input id="cantidad" type="number" min="1" value="1">
+<label>Asignar consumo</label>
+<select id="asignado"></select>
+<button class="action" onclick="agregarConsumo()">Guardar consumo</button>
+<p class="small">Puedes guardar productos para volver a utilizarlos.</p>
+<div id="catalogo"></div>
+</div>
+
+<div class="panel" id="pagos" style="display:none">
+<h3>Registrar pago</h3>
+<label>¿Quién paga?</label>
+<select id="pagador"></select>
+<label>Valor del pago</label>
+<input id="valorPago" type="number" min="1" placeholder="Ej. 10000">
+<label>Medio de pago</label>
+<select id="medioPago">
+<option>Efectivo</option>
+<option>Transferencia</option>
+</select>
+<button class="action" onclick="registrarPago()">Guardar pago</button>
+</div>
+
+<div class="panel" id="cuenta" style="display:none">
+<h3>Cuenta completa</h3>
+<div id="detalleCuenta"></div>
+</div>
+
+<div class="panel" id="historial" style="display:none">
+<h3>Movimientos</h3>
+<div id="movimientos"></div>
+</div>
+
 <div class="panel">
-<h3>Historial de la mesa</h3>
-<p class="small" id="historial">Todavía no hay movimientos registrados.</p>
+<h3>Finalizar mesa</h3>
+<p class="small">Cierra la mesa y conserva su cuenta en el historial.</p>
+<button class="action danger" onclick="cerrarMesa()">Cerrar y guardar cuenta</button>
 </div>
-<button class="action" onclick="cerrarMesa()">Cerrar mesa</button>
 </div>
 </div>
 
 <script>
-const mesas = Array.from({length:6},(_,i)=>({
- numero:i+1,ocupada:false,jugadores:[],historial:[]
-}));
-let mesaActual=null;
+const KEY="pechy_datos_v2";
+let datos=JSON.parse(localStorage.getItem(KEY)||"null")||{
+ mesas:Array.from({length:6},(_,i)=>({
+ numero:i+1,ocupada:false,jugadores:[],
+ consumos:[],pagos:[],historial:[],cierres:[]
+ })),
+ catalogo:[{nombre:"Cerveza",precio:3000}]
+};
+let actual=null;
 
+function guardar(){
+ localStorage.setItem(KEY,JSON.stringify(datos));
+}
+function dinero(n){
+ return "$"+Number(n||0).toLocaleString("es-CO");
+}
+function escapar(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+function total(m){
+ return m.consumos.reduce((s,c)=>s+c.precio*c.cantidad,0);
+}
+function pagado(m){
+ return m.pagos.reduce((s,p)=>s+p.valor,0);
+}
 function dibujarMesas(){
- const cont=document.getElementById("tables");
- cont.innerHTML="";
- mesas.forEach(m=>{
-  const card=document.createElement("div");
-  card.className="table-card";
-  card.innerHTML=`
-   <div class="pool-table">
-    <span class="pocket p1"></span><span class="pocket p2"></span>
-    <span class="pocket p3"></span><span class="pocket p4"></span>
-    <span class="pocket p5"></span><span class="pocket p6"></span>
-    <span class="ball"></span>
-   </div>
-   <h3>MESA ${m.numero}</h3>
-   <div class="status ${m.ocupada?'busy':''}">
-    ${m.ocupada?'● OCUPADA':'● LIBRE'}
-   </div>`;
-  card.onclick=()=>entrarMesa(m.numero);
-  cont.appendChild(card);
- });
+ document.getElementById("tables").innerHTML=datos.mesas.map(m=>`
+ <div class="card" onclick="entrar(${m.numero})">
+ <div class="pool">
+ <i class="hole h1"></i><i class="hole h2"></i>
+ <i class="hole h3"></i><i class="hole h4"></i>
+ <i class="hole h5"></i><i class="hole h6"></i>
+ </div>
+ <h3>MESA ${m.numero}</h3>
+ <span class="${m.ocupada?'busy':'free'}">
+ ${m.ocupada?'● OCUPADA':'● LIBRE'}
+ </span>
+ </div>`).join("");
 }
-
-function entrarMesa(numero){
- mesaActual=mesas[numero-1];
- document.getElementById("mesaTitulo").textContent="MESA "+numero;
+function entrar(n){
+ actual=datos.mesas[n-1];
  document.getElementById("mesaScreen").classList.add("active");
- document.getElementById("registro").style.display=mesaActual.ocupada?"none":"block";
- document.getElementById("mesaContenido").style.display=mesaActual.ocupada?"block":"none";
- if(!mesaActual.ocupada){
-  document.getElementById("playerInputs").innerHTML=`
-   <input class="playerName" placeholder="Nombre del jugador 1">
-   <input class="playerName" placeholder="Nombre del jugador 2">`;
- }else{
-  mostrarContenido();
+ document.getElementById("tituloMesa").textContent="MESA "+n;
+ if(!actual.ocupada && actual.jugadores.length===0){
+  const nombre=prompt("Nombre del primer jugador");
+  if(nombre===null){volver();return}
+  const segundo=prompt("Nombre del segundo jugador");
+  if(segundo===null){volver();return}
+  if(!nombre.trim()||!segundo.trim()){
+   alert("Debes escribir los dos nombres.");
+   volver();return;
+  }
+  actual.jugadores=[nombre.trim(),segundo.trim()];
+  actual.ocupada=true;
+  registrarMovimiento("Mesa abierta");
+  guardar();
  }
+ actualizar();
+ mostrar("consumo");
 }
-
-function agregarJugador(){
- const div=document.createElement("div");
- div.innerHTML='<input class="playerName" placeholder="Nombre del jugador">';
- document.getElementById("playerInputs").appendChild(div);
-}
-
-function abrirMesa(){
- const nombres=[...document.querySelectorAll(".playerName")]
- .map(i=>i.value.trim()).filter(n=>n);
- if(nombres.length<2){
-  alert("Debes registrar al menos dos jugadores.");
-  return;
- }
- const todos=[...document.querySelectorAll(".playerName")];
- if(todos.some(i=>!i.value.trim())){
-  alert("Completa o elimina los campos vacíos.");
-  return;
- }
- mesaActual.jugadores=nombres;
- mesaActual.ocupada=true;
- mesaActual.historial.push("Mesa abierta con "+nombres.join(", "));
- document.getElementById("registro").style.display="none";
- document.getElementById("mesaContenido").style.display="block";
- mostrarContenido();
- dibujarMesas();
-}
-
-function mostrarContenido(){
- document.getElementById("listaJugadores").innerHTML=
- mesaActual.jugadores.map(n=>'<div class="player">'+escapar(n)+'</div>').join("");
- document.getElementById("historial").innerHTML=
- mesaActual.historial.map(h=>"<p>"+escapar(h)+"</p>").join("");
-}
-
-function cerrarMesa(){
- if(!confirm("¿Deseas cerrar esta mesa?"))return;
- mesaActual.ocupada=false;
- mesaActual.jugadores=[];
- mesaActual.historial.push("Mesa cerrada");
- mesaActual=null;
- document.getElementById("mesaScreen").classList.remove("active");
- dibujarMesas();
-}
-
 function volver(){
  document.getElementById("mesaScreen").classList.remove("active");
- mesaActual=null;
+ actual=null;
+ dibujarMesas();
 }
-
-function escapar(texto){
- const d=document.createElement("div");
- d.textContent=texto;
- return d.innerHTML;
+function registrarMovimiento(t){
+ actual.historial.unshift(new Date().toLocaleString("es-CO")+" - "+t);
 }
-
+function nuevoJugador(){
+ const n=prompt("Nombre del nuevo jugador");
+ if(!n||!n.trim())return;
+ actual.jugadores.push(n.trim());
+ registrarMovimiento("Se agregó jugador: "+n.trim());
+ guardar();actualizar();
+}
+function opciones(){
+ const nombres=["General de la mesa",...actual.jugadores];
+ ["asignado","pagador"].forEach(id=>{
+  const s=document.getElementById(id);
+  const previo=s.value;
+  s.innerHTML=nombres.map(n=>`<option>${escapar(n)}</option>`).join("");
+  if(nombres.includes(previo))s.value=previo;
+ });
+}
+function agregarConsumo(){
+ const nombre=document.getElementById("producto").value.trim();
+ const precio=Number(document.getElementById("precio").value);
+ const cantidad=Number(document.getElementById("cantidad").value);
+ const asignado=document.getElementById("asignado").value;
+ if(!nombre||precio<=0||cantidad<=0){
+  alert("Escribe producto, precio y cantidad válidos.");return;
+ }
+ actual.consumos.push({nombre,precio,cantidad,asignado});
+ if(!datos.catalogo.some(p=>p.nombre.toLowerCase()===nombre.toLowerCase())){
+  datos.catalogo.push({nombre,precio});
+ }
+ registrarMovimiento("Consumo: "+cantidad+" "+nombre+" - "+dinero(precio*cantidad)+" ("+asignado+")");
+ guardar();
+ document.getElementById("producto").value="";
+ document.getElementById("precio").value="";
+ document.getElementById("cantidad").value=1;
+ actualizar();
+ alert("Consumo guardado en la mesa.");
+}
+function registrarPago(){
+ const persona=document.getElementById("pagador").value;
+ const valor=Number(document.getElementById("valorPago").value);
+ const medio=document.getElementById("medioPago").value;
+ if(valor<=0){alert("Escribe un valor válido.");return}
+ actual.pagos.push({persona,valor,medio,fecha:new Date().toLocaleString("es-CO")});
+ registrarMovimiento("Pago de "+persona+": "+dinero(valor)+" - "+medio);
+ guardar();
+ document.getElementById("valorPago").value="";
+ actualizar();
+ alert("Pago registrado.");
+}
+function actualizar(){
+ opciones();
+ const t=total(actual),p=pagado(actual);
+ document.getElementById("totalMesa").textContent=dinero(t);
+ document.getElementById("pagadoMesa").textContent="Pagado: "+dinero(p);
+ document.getElementById("pendienteMesa").textContent="Pendiente: "+dinero(Math.max(0,t-p));
+ document.getElementById("listaJugadores").innerHTML=actual.jugadores.map(n=>
+ `<div class="product">${escapar(n)}</div>`).join("");
+ document.getElementById("catalogo").innerHTML=
+ "<p class='small'>Productos guardados</p>"+datos.catalogo.map(c=>
+ `<div class="product row"><span>${escapar(c.nombre)}</span><b>${dinero(c.precio)}</b></div>`).join("");
+ document.getElementById("detalleCuenta").innerHTML=
+ "<h3>Consumos</h3>"+(actual.consumos.map(c=>
+ `<div class="product"><div class="row"><b>${escapar(c.nombre)} × ${c.cantidad}</b><b>${dinero(c.precio*c.cantidad)}</b></div><span class="small">${escapar(c.asignado)} · ${dinero(c.precio)} unidad</span></div>`).join("")||"<p class='small'>Sin consumos.</p>")+
+ "<h3>Pagos</h3>"+(actual.pagos.map(p=>
+ `<div class="product row"><span>${escapar(p.persona)} · ${escapar(p.medio)}</span><b>${dinero(p.valor)}</b></div>`).join("")||"<p class='small'>Sin pagos.</p>")+
+ `<div class="product"><b>Total: ${dinero(t)}</b><br>Pagado: ${dinero(p)}<br><b>Pendiente: ${dinero(Math.max(0,t-p))}</b></div>`;
+ document.getElementById("movimientos").innerHTML=
+ actual.historial.map(h=>`<div class="movement">${escapar(h)}</div>`).join("")||"Sin movimientos.";
+ dibujarMesas();
+}
+function mostrar(id){
+ ["consumo","pagos","cuenta","historial"].forEach(x=>
+ document.getElementById(x).style.display=x===id?"block":"none");
+}
+function cerrarMesa(){
+ if(!confirm("¿Cerrar y guardar esta cuenta?"))return;
+ const resumen={fecha:new Date().toLocaleString("es-CO"),
+ numero:actual.numero,jugadores:[...actual.jugadores],
+ consumos:[...actual.consumos],pagos:[...actual.pagos],
+ total:total(actual),pagado:pagado(actual),
+ pendiente:Math.max(0,total(actual)-pagado(actual))};
+ actual.cierres.push(resumen);
+ actual.ocupada=false;
+ actual.jugadores=[];
+ actual.consumos=[];
+ actual.pagos=[];
+ actual.historial=[];
+ guardar();
+ alert("Cuenta de mesa guardada en el historial de cierres.");
+ volver();
+}
 dibujarMesas();
 </script>
 </body>
