@@ -698,7 +698,36 @@ function verCierres(){
 function cerrarHistorial(){
  document.getElementById("cierresScreen").classList.remove("active");
 }
+function borrarHistorialAnterior(){
+ const hoy=isoHoy();
 
+ if(!confirm("¿Eliminar definitivamente las cuentas y ventas de días anteriores? Se conservarán las de hoy.")){
+  return;
+ }
+
+ // Conservar únicamente cierres de hoy
+ datos.cierres=datos.cierres.filter(
+  c=>fechaCierre(c)===hoy
+ );
+
+ // Limpiar historial antiguo de cada mesa
+ datos.mesas.forEach(m=>{
+  m.cierres=(m.cierres||[]).filter(
+   c=>fechaCierre(c)===hoy
+  );
+ });
+
+ // Conservar únicamente ventas generales de hoy
+ datos.ventasGenerales=datos.ventasGenerales.filter(
+  v=>(v.fechaISO||"").slice(0,10)===hoy
+ );
+
+ guardar();
+ dibujarVentasGenerales();
+ actualizarCaja();
+
+ alert("Historial anterior eliminado. Se conservaron los registros de hoy.");
+}
 dibujarMesas();
 dibujarVentasGenerales();
 actualizarCaja();
